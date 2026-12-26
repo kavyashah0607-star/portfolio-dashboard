@@ -70,6 +70,8 @@ h2{font-size:22px;letter-spacing:-.01em;margin:0 0 4px}
 .tip .d{color:var(--text-3);font-size:12px;margin-bottom:4px}
 .tip .r{display:flex;justify-content:space-between;gap:14px}
 .tip .r i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--text-2)}
+#loss-note{font-size:14px;color:var(--text-2)}
 .note{font-size:13px;color:var(--text-3);margin:10px 0 0}
 #live-chart>.note{margin:0;padding:48px 16px;text-align:center;border:1px dashed var(--line);border-radius:10px;font-size:14px}
 .bars{display:flex;flex-direction:column;gap:8px}
@@ -125,6 +127,7 @@ a{color:var(--s1)}
 <div class="wrap">
   <header class="top">
     <div>
+      <a class="back" href="https://kshah.netlify.app">← kshah.netlify.app</a>
       <div class="eyebrow">Systematic portfolio · paper-traded live</div>
       <h1>Tested on 47 years. Running live.</h1>
       <p class="lede">Every trade is placed automatically by a server, on paper money, from simple published rules. The research behind it is pre-registered, every test is logged, and the failures are shown too.</p>
@@ -137,14 +140,15 @@ a{color:var(--s1)}
 
   <div class="tiles" id="tiles">
     <div class="tile"><div class="k">Live since 14 Oct 2026</div><div class="v skel">–</div><div class="s">&nbsp;</div></div>
-    <div class="tile"><div class="k">Backtest return / year</div><div class="v skel">–</div><div class="s">&nbsp;</div></div>
-    <div class="tile"><div class="k">Worst fall (backtest)</div><div class="v skel">–</div><div class="s">&nbsp;</div></div>
-    <div class="tile"><div class="k">Tests logged</div><div class="v skel">–</div><div class="s">&nbsp;</div></div>
+    <div class="tile"><div class="k">60/40 backtest: return / year</div><div class="v skel">–</div><div class="s">&nbsp;</div></div>
+    <div class="tile"><div class="k">60/40 backtest: worst fall</div><div class="v skel">–</div><div class="s">&nbsp;</div></div>
+    <div class="tile"><div class="k">Variations tested</div><div class="v skel">–</div><div class="s">&nbsp;</div></div>
   </div>
+  <p class="note" id="loss-note" hidden></p>
 
   <section>
     <h2>Live record</h2>
-    <p class="sub">The real paper account since its first trade, the plan's model, and the S&amp;P 500, all from the same start. Early days: a few weeks of returns are mostly noise.</p>
+    <p class="sub">The real paper account since its first trade, the plan's model, and the S&amp;P 500, all from the same start. This is the longest-running of 5 paper bots. Early days: <span id="weeks">a few</span> weeks of returns are mostly noise.</p>
     <div class="card">
       <div class="legend" id="live-legend"></div>
       <div class="chart" id="live-chart"></div>
@@ -166,7 +170,7 @@ a{color:var(--s1)}
 
   <section>
     <h2>47 years of history</h2>
-    <p class="sub">The same rules applied to 1979–2026 market data: growth of $10,000, and how far each fell from its previous high. Backtests flatter every strategy, so treat this as the best case, not a forecast.</p>
+    <p class="sub">The same rules applied to 1979–2026 market data: growth of $10,000, and how far each fell from its previous high. Backtests flatter every strategy, so treat this as the best case, not a forecast. <span id="split-bt"></span></p>
     <div class="card">
       <div class="seg" role="group" aria-label="Scale"><button id="sc-log" aria-pressed="true">Log scale</button><button id="sc-lin" aria-pressed="false">Linear</button></div>
       <div class="legend" id="bt-legend"></div>
@@ -391,9 +395,20 @@ a{color:var(--s1)}
     if (sm) {
       tile(1, sm.plan.cagr.toFixed(1) + "%", "S&amp;P 500: " + sm.sp500.cagr.toFixed(1) + "% · 1979–2026");
       tile(2, sm.plan.maxdd.toFixed(0) + "%", "S&amp;P 500: " + sm.sp500.maxdd.toFixed(0) + "% · worst peak-to-trough");
-      var lt = R.lab ? R.lab.trials : 0;
-      tile(3, R.process.logged_tests + lt, R.process.logged_tests + " portfolio + " + lt + " Lab tests · most failed");
     }
+    var tc = (D && D.tests) || (R && R.process.tests);
+    if (tc) tile(3, tc.variations.toLocaleString("en-US"), "about " + Math.round(tc.main_tests / 10) * 10 + " main tests, " + tc.passed + " passed");
+    var mLive = mdl && mdl.plan_pct.length ? mdl.plan_pct[mdl.plan_pct.length - 1] : null, ln = document.getElementById("loss-note");
+    if (acc && mLive != null && acc.total_pct < 0 && mLive < 0 && Math.abs(acc.total_pct - mLive) <= 1) {
+      ln.textContent = "Why " + pct(acc.total_pct, 1) + "? The model fell by about the same (" + pct(mLive, 1) + "), so the bot is following its rules. The strategy is losing, and this is paper money.";
+      ln.hidden = false;
+    }
+    if (D && D.live_since && D.updated_utc) {
+      var wk = Math.round((new Date(D.updated_utc.slice(0, 10)) - new Date(D.live_since)) / 6048e5);
+      if (wk >= 2) document.getElementById("weeks").textContent = "about " + (["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][wk - 2] || wk);
+    }
+    if (D && D.split) document.getElementById("split-bt").textContent = "This history uses the 60/40 split the plan started with. " +
+      (D.split.safe_pct === 50 ? "The live plan now runs 50/50" : "The live plan moves to 50/50 at the 2027 reset") + "; the same backtest at 50/50 gives 14.9% a year with a worst fall of -46%.";
     if (D) {
       var ok = !(D.errors && D.errors.length) && D.updated_utc;
       document.getElementById("status").innerHTML = '<span class="dot' + (ok ? "" : " off") + '"></span>' + (ok ? "Live · updated " + esc(D.updated_utc) + " UTC" : "Data partly unavailable");
@@ -427,7 +442,7 @@ a{color:var(--s1)}
     }
     if (R) {
       document.getElementById("bt-table").innerHTML = "<thead><tr><th>1979–2026</th><th class='n'>Return / yr</th><th class='n'>Worst fall</th><th class='n hs'>Volatility</th><th class='n'>Sharpe vs cash</th></tr></thead><tbody>" +
-        [["The plan", sm.plan], ["S&amp;P 500", sm.sp500]].map(function (r) {
+        [["The plan (60/40)", sm.plan], ["S&amp;P 500", sm.sp500]].map(function (r) {
           return "<tr><td>" + r[0] + "</td><td class='n'>" + r[1].cagr.toFixed(1) + "%</td><td class='n'>" + r[1].maxdd.toFixed(0) + "%</td><td class='n hs'>" + r[1].vol.toFixed(0) + "%</td><td class='n'>" + r[1].sharpe.toFixed(2) + "</td></tr>";
         }).join("") + "</tbody>";
       var cr = b.crashes, nm = {"Oct 1987": "Oct 1987 crash", "dot-com": "Dot-com bust, 2000–02", "GFC": "Financial crisis, 2007–09", "2022": "2022 rate shock"};
@@ -454,7 +469,7 @@ a{color:var(--s1)}
             return "<tr><td><span class='tk'>" + esc(t.name) + "</span><span class='tf'>" + esc(t.timeframe) + "</span></td>" + cells + "<td class='v'>" + esc(t.verdict) + "</td></tr>";
           }).join("") + "</tbody>";
         document.getElementById("lab-note").textContent = "Each cell is the best grade any version earned (long, short or both; three exit rules), on held-out recent years. " +
-          lb.trials + " Lab trials logged. A struck-through grade was dropped after an independent review.";
+          (tc ? tc.variations : lb.trials).toLocaleString("en-US") + " Lab variations logged in all, plus " + R.process.logged_tests + " earlier portfolio tests in a separate log. A struck-through grade was dropped after an independent review.";
       }
       document.getElementById("rejected").innerHTML = R.process.rejected.map(function (x) { return "<li><b>" + esc(x[0]) + "</b><span>" + esc(x[1]) + "</span></li>"; }).join("");
     }

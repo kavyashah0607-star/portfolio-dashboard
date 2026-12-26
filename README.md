@@ -7,13 +7,13 @@ A rules-based portfolio, paper-traded automatically by a cloud server: 47 years 
 ## What it is
 
 - **Strategy:** a diversified, trend-following core plus a smaller leveraged US-stock satellite; both step aside into T-bills when their markets turn down.
-- **Backtest 1979–2026:** 14.0% a year vs 12.5% for the S&P 500; worst fall −39% vs −50% (after modelled trading costs, before taxes and fund fees). Past and simulated results don't predict future returns.
+- **Backtest 1979–2026, 60/40 split:** 14.0% a year vs 12.5% for the S&P 500; worst fall −39% vs −50% (after modelled trading costs, before taxes and fund fees). Past and simulated results don't predict future returns.
 - **Limits, shown openly:** the extra return relies mostly on US stocks staying strong, and in the 1987 one-day crash the plan fell more than the market.
 
 ## How the research is done
 
 - **Pre-registered:** each test's design is saved before it runs, so a bad result can't be explained away afterwards.
-- **Everything logged:** 1,100+ logged backtests, most of them failures; the rejected ideas are listed on the page.
+- **Everything logged:** 1,700+ logged variations across about 60 main tests, 10 of them passed; the rejected ideas are listed on the page.
 - **Checked against luck:** a signal must beat random timing with the same market exposure, on recent years kept out of the design.
 - **Independent review:** results are reproduced and code-reviewed by a second reviewer before anything is used.
 
